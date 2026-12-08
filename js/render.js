@@ -12,8 +12,14 @@
   const THEME_VARS = [
     'sky-top', 'sky-bottom', 'cloud', 'ground-top', 'ground', 'post', 'post-hi', 'pole', 'pole-hi',
     'futon-front', 'futon-back', 'futon-stitch', 'futon-piping', 'futon-line', 'futon-line-back',
-    'shade', 'shade-ink', 'guide', 'dim', 'critical', 'text-primary', 'text-secondary', 'surface-1', 'hud-bg',
+    'shade', 'shade-ink', 'guide', 'dim', 'text-primary', 'text-secondary', 'surface-1', 'hud-bg',
   ];
+
+  // 竿の長さ(支柱の間)と高さ(地面から)。干す場所は本筋ではないので固定し、どの大きさの布団
+  // (長辺・短辺とも 260 cm まで)をどの角度でかけても収まるようにしてある。
+  // 幅は対角線の長さ(最大 368 cm)まで、深さは対角線の半分(最大 184 cm)まで広がる
+  const POLE_LENGTH = 400;
+  const POLE_HEIGHT = 200;
 
   function roundRect(c, x, y, w, h, r) {
     const rr = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -56,14 +62,13 @@
       this.hatch = null;
     }
 
-    // cm → px の倍率と竿の位置。角度を変えても縮尺が変わらないよう、どの角度でも収まる大きさ
-    // (幅は対角線の長さまで)と、竿の長さ・高さから決める
+    // cm → px の倍率と竿の位置。横は布団がどの角度でも収まる幅(対角線の長さ)、縦は地面までが
+    // 入るように決める(角度を変えても縮尺は変わらない)。狭い画面では支柱が画面の外に出ることがある
     layout(s) {
-      const diag = Math.hypot(s.a, s.b);
-      const halfX = Math.max(s.poleLength / 2 + 16, diag / 2 + 10);
+      const halfX = Math.hypot(s.a, s.b) / 2 + 10;
       const top = Math.max(this.reserveTop + 40, this.h * 0.22);
       const kx = (this.w - 24) / (2 * halfX);
-      const ky = (this.h - top - 14) / (s.poleHeight + 2);
+      const ky = (this.h - top - 14) / (POLE_HEIGHT + 2);
       const k = Math.max(0.15, Math.min(kx, ky));
       this.view = { k, cx: this.w / 2, cy: top };
     }
@@ -86,16 +91,6 @@
     path(poly) {
       const c = this.ctx;
       c.beginPath();
-      for (let i = 0; i < poly.length; i++) {
-        const x = this.X(poly[i][0]);
-        const y = this.Y(poly[i][1]);
-        if (i) c.lineTo(x, y);
-        else c.moveTo(x, y);
-      }
-      c.closePath();
-    }
-    addPath(poly) {
-      const c = this.ctx;
       for (let i = 0; i < poly.length; i++) {
         const x = this.X(poly[i][0]);
         const y = this.Y(poly[i][1]);
@@ -133,12 +128,11 @@
       c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       c.clearRect(0, 0, this.w, this.h);
       this.drawSky();
-      this.drawGround(s);
-      this.drawStand(s, r);
+      this.drawGround();
+      this.drawStand();
       this.drawFuton(s, r);
-      this.drawOverflow(s, r);
-      this.drawGuides(s, r);
-      this.drawDims(s, r);
+      this.drawGuides(s);
+      this.drawDims(r);
     }
 
     drawSky() {
@@ -161,10 +155,10 @@
       }
     }
 
-    drawGround(s) {
+    drawGround() {
       const c = this.ctx;
       const t = this.theme;
-      const gy = this.Y(s.poleHeight);
+      const gy = this.Y(POLE_HEIGHT);
       if (gy >= this.h) return;
       const g = c.createLinearGradient(0, gy, 0, this.h);
       g.addColorStop(0, t['ground-top']);
@@ -174,30 +168,27 @@
     }
 
     // 物干しの支柱と竿
-    drawStand(s, r) {
+    drawStand() {
       const c = this.ctx;
       const t = this.theme;
       const k = this.view.k;
       const pw = Math.max(4, 3.4 * k);
       const yTop = this.Y(-9);
-      const yBot = this.Y(s.poleHeight);
-      const tooWide = r.width > s.poleLength + 1e-9;
+      const yBot = this.Y(POLE_HEIGHT);
       for (const sx of [-1, 1]) {
-        const x = this.X((sx * s.poleLength) / 2);
-        c.fillStyle = tooWide ? t.critical : t.post;
+        const x = this.X((sx * POLE_LENGTH) / 2);
+        c.fillStyle = t.post;
         c.fillRect(x - pw / 2, yTop, pw, yBot - yTop);
         c.fillStyle = t['post-hi'];
-        c.globalAlpha = tooWide ? 0.35 : 1;
         c.fillRect(x - pw / 2, yTop, pw * 0.35, yBot - yTop);
-        c.globalAlpha = 1;
         const fw = Math.max(16, 34 * k);
         c.fillStyle = t.post;
         roundRect(c, x - fw / 2, yBot - Math.max(3, pw * 0.7), fw, Math.max(3, pw * 0.7), 2);
         c.fill();
       }
       const ph = Math.max(5, 3.2 * k);
-      const x0 = this.X(-s.poleLength / 2 - 8);
-      const x1 = this.X(s.poleLength / 2 + 8);
+      const x0 = this.X(-POLE_LENGTH / 2 - 8);
+      const x1 = this.X(POLE_LENGTH / 2 + 8);
       const y = this.Y(0);
       const g = c.createLinearGradient(0, y - ph / 2, 0, y + ph / 2);
       g.addColorStop(0, t['pole-hi']);
@@ -322,27 +313,6 @@
       c.stroke();
     }
 
-    // 竿に収まらない部分(支柱の外・地面の下)を赤く示す
-    drawOverflow(s, r) {
-      const wide = r.width > s.poleLength + 1e-9;
-      const deep = r.depth > s.poleHeight + 1e-9;
-      if (!wide && !deep) return;
-      const c = this.ctx;
-      c.save();
-      c.beginPath();
-      this.addPath(r.shapes.front);
-      this.addPath(r.shapes.back);
-      c.clip('nonzero');
-      c.fillStyle = this.theme.critical;
-      c.globalAlpha = 0.38;
-      if (wide) {
-        c.fillRect(0, 0, this.X(-s.poleLength / 2), this.h);
-        c.fillRect(this.X(s.poleLength / 2), 0, this.w, this.h);
-      }
-      if (deep) c.fillRect(0, this.Y(s.poleHeight), this.w, this.h);
-      c.restore();
-    }
-
     // 布団の中心、長辺の向き(つかむところ)と角度 θ
     drawGuides(s) {
       const c = this.ctx;
@@ -424,12 +394,10 @@
     }
 
     // 幅(竿に沿って)と深さ(竿から下へ)の寸法線
-    drawDims(s, r) {
+    drawDims(r) {
       const c = this.ctx;
       const t = this.theme;
       const font = getComputedStyle(document.body).fontFamily;
-      const wide = r.width > s.poleLength + 1e-9;
-      const deep = r.depth > s.poleHeight + 1e-9;
       c.save();
       c.font = '12px ' + font;
       c.lineWidth = 1;
@@ -438,8 +406,8 @@
       const yW = this.Y(0) - Math.max(24, (this.poleThickness || 5) + 18);
       const xa = this.X(-r.width / 2);
       const xb = this.X(r.width / 2);
-      c.strokeStyle = wide ? t.critical : t.dim;
-      c.fillStyle = wide ? t.critical : t.dim;
+      c.strokeStyle = t.dim;
+      c.fillStyle = t.dim;
       c.beginPath();
       c.moveTo(xa, yW);
       c.lineTo(xb, yW);
@@ -448,7 +416,7 @@
       c.moveTo(xb, yW - 5);
       c.lineTo(xb, yW + 5);
       c.stroke();
-      const wLabel = (wide ? '⚠ ' : '') + '幅 ' + Math.round(r.width) + ' cm';
+      const wLabel = '幅 ' + Math.round(r.width) + ' cm';
       c.textAlign = 'center';
       c.textBaseline = 'bottom';
       this.labelBox(wLabel, (xa + xb) / 2, yW - 3, 'center', 'bottom');
@@ -457,7 +425,6 @@
       const xD = Math.min(this.w - 8, xb + 14);
       const y0 = this.Y(0);
       const y1 = this.Y(r.depth);
-      c.strokeStyle = deep ? t.critical : t.dim;
       c.beginPath();
       c.moveTo(xD, y0);
       c.lineTo(xD, y1);
@@ -466,9 +433,9 @@
       c.moveTo(xD - 5, y1);
       c.lineTo(xD + 5, y1);
       c.stroke();
-      const dLabel = (deep ? '⚠ ' : '') + '深さ ' + Math.round(r.depth) + ' cm';
+      const dLabel = '深さ ' + Math.round(r.depth) + ' cm';
       const dw = c.measureText(dLabel).width;
-      c.fillStyle = deep ? t.critical : t.dim;
+      c.fillStyle = t.dim;
       if (xD + 8 + dw + 10 < this.w) {
         this.labelBox(dLabel, xD + 8, (y0 + y1) / 2, 'left', 'middle');
       } else {

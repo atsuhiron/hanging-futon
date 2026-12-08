@@ -1,8 +1,9 @@
 /*
  * 布団干しシミュレータ — 画面の組み立てと入力
  *  ・ステージ: 布団をつかんで回す。押した点を布団の中心から見た向きが変わったぶんだけ θ が変わる
- *  ・右のパネル: 角度、布団の大きさ、竿の長さ・高さ、厚み
+ *  ・右のパネル: 角度、布団の大きさ、厚み
  *  ・下のグラフ: 角度ごとの日に当たる面積と必要なスペース。押すとその角度にする
+ * 竿と支柱は、どの大きさの布団でも収まる長さ・高さに固定している(render.js)。
  * 今の条件は URL の # 以降に入れる(共有したり再読み込みしたりしても同じ状態から始まる)。
  */
 (function () {
@@ -16,12 +17,10 @@
     a: [100, 260],
     b: [50, 260],
     theta: [0, 90],
-    poleLength: [100, 400],
-    poleHeight: [60, 250],
     gap: [1, 20],
     sunAlt: [10, 80],
   };
-  const state = { a: 210, b: 100, theta: 0, poleLength: 250, poleHeight: 160, thick: false, gap: 8, sunAlt: 45 };
+  const state = { a: 210, b: 100, theta: 0, thick: false, gap: 8, sunAlt: 45 };
 
   // ---------- 数の表示 ----------
   // 1.575 → "1.58" のように、2 進数の誤差で切り捨てられないように丸める
@@ -35,7 +34,6 @@
   const cm = (x) => Math.round(x) + ' cm';
 
   const shiftOf = () => (state.thick ? M.shadowShift(state.gap, state.sunAlt * DEG) : 0);
-  const space = () => ({ length: state.poleLength, height: state.poleHeight });
 
   // ---------- URL の # に条件を入れる ----------
   function readHash() {
@@ -44,7 +42,7 @@
       const v = parseFloat(p.get(key));
       return Number.isFinite(v) ? clamp(v, lim[0], lim[1]) : null;
     };
-    const pairs = [['a', 'a'], ['b', 'b'], ['t', 'theta'], ['L', 'poleLength'], ['H', 'poleHeight'], ['gap', 'gap'], ['sun', 'sunAlt']];
+    const pairs = [['a', 'a'], ['b', 'b'], ['t', 'theta'], ['gap', 'gap'], ['sun', 'sunAlt']];
     for (const [key, name] of pairs) {
       const v = num(key, LIMITS[name]);
       if (v != null) state[name] = v;
@@ -56,7 +54,7 @@
   function scheduleHash() {
     clearTimeout(hashTimer);
     hashTimer = setTimeout(() => {
-      const p = new URLSearchParams({ a: state.a, b: state.b, t: fix(state.theta, 1), L: state.poleLength, H: state.poleHeight });
+      const p = new URLSearchParams({ a: state.a, b: state.b, t: fix(state.theta, 1) });
       if (state.thick) {
         p.set('thick', '1');
         p.set('gap', state.gap);
@@ -66,47 +64,18 @@
     }, 250);
   }
 
-  // ---------- 角度ごとの値(大きさ・竿・厚みが変わったときだけ計算し直す) ----------
+  // ---------- 角度ごとの値(大きさ・厚みが変わったときだけ計算し直す) ----------
   let cache = null;
   function curves() {
     const shift = shiftOf();
-    const key = [state.a, state.b, shift, state.poleLength, state.poleHeight].join('|');
+    const key = [state.a, state.b, shift].join('|');
     if (cache && cache.key === key) return cache;
     const thin = M.sample(state.a, state.b, 0, 0.25);
     const lit = shift > 0 ? M.sample(state.a, state.b, shift, 0.25) : thin;
     const xs = thin.map((p) => p.deg);
-    const fitsAt = (deg) => M.fits(state.a, state.b, deg * DEG, space());
-    const ok = xs.map(fitsAt);
-    // 収まらない角度の帯。境目は二分法で詰める
-    const edge = (lo, hi) => {
-      const okLo = fitsAt(lo);
-      for (let k = 0; k < 40; k++) {
-        const mid = (lo + hi) / 2;
-        if (fitsAt(mid) === okLo) lo = mid;
-        else hi = mid;
-      }
-      return (lo + hi) / 2;
-    };
-    const bands = [];
-    let start = null;
-    for (let i = 0; i < xs.length; i++) {
-      if (!ok[i] && start == null) start = i === 0 ? 0 : edge(xs[i - 1], xs[i]);
-      if (ok[i] && start != null) {
-        bands.push([start, edge(xs[i - 1], xs[i])]);
-        start = null;
-      }
-    }
-    if (start != null) bands.push([start, 90]);
     const best = M.best(state.a, state.b, { shift, near: state.theta });
-    const bestFit = bands.length ? M.best(state.a, state.b, { shift, space: space(), near: state.theta }) : best;
-    cache = { key, shift, xs, thin, lit, ok, bands, best, bestFit };
+    cache = { key, shift, xs, thin, lit, best };
     return cache;
-  }
-
-  // 竿に収まる範囲での最大のうち、制限のないときの最大と違うもの(制限のせいで下がった山)
-  function fitOnlyPeaks(cv) {
-    if (!cv.bestFit) return [];
-    return cv.bestFit.all.filter((p) => !cv.best.all.some((q) => Math.abs(q.deg - p.deg) < 0.05));
   }
 
   // ---------- 部品 ----------
@@ -122,7 +91,6 @@
       const cv = curves();
       const rows = [{ key: 's1', value: pct(cv.lit[i].ratio), label: m2(cv.lit[i].sun) + ' m²' + (cv.shift > 0 ? '(厚みあり)' : '') }];
       if (cv.shift > 0) rows.push({ key: 'ref', value: pct(cv.thin[i].ratio), label: '厚みなし' });
-      if (!cv.ok[i]) rows.push({ value: '⚠', label: '竿に収まらない' });
       return rows;
     },
   });
@@ -130,13 +98,11 @@
     yFormat: (v) => v + ' cm',
     onPick: (deg) => userTheta(deg),
     tipRows: (i) => {
-      const cv = curves();
-      const p = cv.thin[i];
-      const rows = [
-        { key: 's2', value: cm(p.width), label: '幅' + (p.width > state.poleLength ? '(竿より長い)' : '') },
-        { key: 's3', value: cm(p.depth), label: '深さ' + (p.depth > state.poleHeight ? '(地面につく)' : '') },
+      const p = curves().thin[i];
+      return [
+        { key: 's2', value: cm(p.width), label: '幅' },
+        { key: 's3', value: cm(p.depth), label: '深さ' },
       ];
-      return rows;
     },
   });
   spaceChart.pad.l = 56;
@@ -155,7 +121,6 @@
     stage.draw(state, res);
     updateHud(res);
     updateCharts(cv, res);
-    updateTableNow();
   }
 
   function updateHud(res) {
@@ -179,23 +144,9 @@
     $('hudTheta').textContent = fix(state.theta, 1);
     $('hudW').textContent = Math.round(res.width);
     $('hudH').textContent = Math.round(res.depth);
-    $('hudW').parentElement.classList.toggle('over', res.width > state.poleLength + 1e-9);
-    $('hudH').parentElement.classList.toggle('over', res.depth > state.poleHeight + 1e-9);
-
-    const msgs = [];
-    if (res.width > state.poleLength + 1e-9) msgs.push('竿の長さが ' + Math.ceil(res.width - state.poleLength) + ' cm 足りません(幅 ' + cm(res.width) + ')');
-    if (res.depth > state.poleHeight + 1e-9) msgs.push('布団が地面につきます(竿をあと ' + Math.ceil(res.depth - state.poleHeight) + ' cm 高く)');
-    const warn = $('warn');
-    warn.textContent = '';
-    for (const m of msgs) {
-      const p = document.createElement('p');
-      p.textContent = m;
-      warn.appendChild(p);
-    }
-    warn.hidden = !msgs.length;
 
     canvas.setAttribute('aria-valuenow', fix(state.theta, 1));
-    canvas.setAttribute('aria-valuetext', deg1(state.theta) + '、日に当たる面積 ' + m2(res.sun) + ' 平方メートル(いつもの干し方の ' + pct(res.ratio) + ')' + (msgs.length ? '。' + msgs.join('。') : ''));
+    canvas.setAttribute('aria-valuetext', deg1(state.theta) + '、日に当たる面積 ' + m2(res.sun) + ' 平方メートル(いつもの干し方の ' + pct(res.ratio) + ')');
   }
 
   function updateCharts(cv, res) {
@@ -213,24 +164,20 @@
     const yMax = Math.ceil((hi + 9) / 10) * 10;
     const yMin = Math.floor((Math.min(100, ...ys) - 4) / 10) * 10;
     const peaks = cv.best.all.map((p) => ({ x: p.deg, y: p.ratio * 100, label: '最大 ' + pct(p.ratio) }));
-    for (const p of fitOnlyPeaks(cv)) peaks.push({ x: p.deg, y: p.ratio * 100, label: '収まる最大 ' + pct(p.ratio) });
     ratioChart.theta = state.theta;
     ratioChart.setData({
       xs: cv.xs,
       series,
       y: { min: yMin, max: yMax, step: yMax - yMin > 80 ? 20 : 10 },
-      bands: cv.bands,
       refs,
-      hlines: [],
       peaks,
       now: [{ y: res.ratio * 100, color: th.s1 }],
     });
     ratioChart.draw();
 
-    // 必要なスペース
-    const diag = Math.hypot(state.a, state.b);
-    const top = Math.max(diag, state.poleLength, state.poleHeight) * 1.1;
-    const step = top > 400 ? 100 : 50;
+    // 必要なスペース(幅は対角線の長さまで広がる)
+    const top = Math.hypot(state.a, state.b) * 1.1;
+    const step = 50;
     spaceChart.theta = state.theta;
     spaceChart.setData({
       xs: cv.xs,
@@ -239,12 +186,7 @@
         { color: th.s3, width: 2, ys: cv.thin.map((p) => p.depth), label: '深さ' },
       ],
       y: { min: 0, max: Math.ceil(top / step) * step, step },
-      bands: cv.bands,
       refs: [],
-      hlines: [
-        { y: state.poleLength, color: th.s2, label: '竿の長さ ' + state.poleLength + ' cm' },
-        { y: state.poleHeight, color: th.s3, label: '竿の高さ ' + state.poleHeight + ' cm', below: true },
-      ],
       peaks: [],
       now: [
         { y: res.width, color: th.s2 },
@@ -263,38 +205,8 @@
     return themeCache;
   }
 
-  // ---------- 表(5° ごと) ----------
-  let tableKey = '';
-  function updateTable() {
-    const cv = curves();
-    if (tableKey === cv.key) return;
-    tableKey = cv.key;
-    const body = $('valuesBody');
-    body.textContent = '';
-    for (let deg = 0; deg <= 90; deg += 5) {
-      const th = deg * DEG;
-      const sun = M.litArea(state.a, state.b, th, cv.shift);
-      const sp = M.spread(state.a, state.b, th);
-      const ok = M.fits(state.a, state.b, th, space());
-      const tr = document.createElement('tr');
-      tr.dataset.deg = deg;
-      const cells = [deg + '°', m2(sun) + ' m²', pct(sun / ((state.a * state.b) / 2)), cm(sp.width), cm(sp.depth), ok ? '収まる' : '⚠ 収まらない'];
-      cells.forEach((text, i) => {
-        const td = document.createElement('td');
-        td.textContent = text;
-        if (i === 5 && !ok) td.className = 'no';
-        tr.appendChild(td);
-      });
-      body.appendChild(tr);
-    }
-  }
-  function updateTableNow() {
-    updateTable();
-    const near = Math.round(state.theta / 5) * 5;
-    for (const tr of $('valuesBody').children) tr.classList.toggle('now', +tr.dataset.deg === near);
-  }
-
   // ---------- この布団では ----------
+  // 2 列の表。項目のまとまり(角度と、そのときの値)ごとに tbody を分け、まとまりの間にだけ線を引く
   function updateFacts() {
     const cv = curves();
     const { a, b } = state;
@@ -304,38 +216,35 @@
     const gain = M.gainPerDegree(a, b);
     const facts = $('facts');
     facts.textContent = '';
-    const add = (dt, dd, note, over) => {
-      const div = document.createElement('div');
-      const t = document.createElement('dt');
-      t.textContent = dt;
-      const d = document.createElement('dd');
-      d.textContent = dd;
-      if (note) {
-        const s = document.createElement('small');
-        s.textContent = note;
-        d.appendChild(s);
-      }
-      if (over) d.className = 'over';
-      div.append(t, d);
-      facts.appendChild(div);
+    const group = (...rows) => {
+      const body = document.createElement('tbody');
+      rows.forEach(([label, value, note], i) => {
+        const tr = document.createElement('tr');
+        if (i) tr.className = 'sub';
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = label;
+        if (note) {
+          const s = document.createElement('small');
+          s.textContent = note;
+          th.appendChild(s);
+        }
+        const td = document.createElement('td');
+        td.textContent = value;
+        tr.append(th, td);
+        body.appendChild(tr);
+      });
+      facts.appendChild(body);
     };
-    const thickNote = cv.shift > 0 ? '(厚みあり)' : '';
-    add('布団の面積', m2(area) + ' m²', '(短辺 ÷ 長辺 = ' + fix(b / a, 2) + ')');
-    add(
-      'いちばん日に当たる角度' + thickNote,
-      cv.best.all.map((p) => deg1(p.deg)).join(' または ') + ' で ' + pct(cv.best.ratio),
-      '(' + m2(cv.best.sun) + ' m²)',
+    group(['布団の面積', m2(area) + ' m²'], ['短辺 ÷ 長辺', fix(b / a, 2)]);
+    group(
+      ['いちばん日に当たる角度', cv.best.all.map((p) => deg1(p.deg)).join('・'), cv.shift > 0 ? '厚みあり' : ''],
+      ['そのときの面積', m2(cv.best.sun) + ' m²'],
+      ['いつもの干し方との比', pct(cv.best.ratio)],
     );
-    if (cv.bands.length) {
-      const fit = fitOnlyPeaks(cv);
-      if (!cv.bestFit) add('竿に収まる範囲では', '⚠ どの角度でも収まりません', '', true);
-      else if (fit.length) {
-        add('竿に収まる範囲では', fit.map((p) => deg1(p.deg)).join(' または ') + ' で ' + pct(fit[0].ratio), '(' + m2(fit[0].sun) + ' m²)');
-      }
-    }
-    add('α(対角の 2 つの角が真下で重なる)', deg1(alpha), '。深さがいちばん深い ' + cm(diag / 2));
-    add('幅がいちばん広くなる角度', deg1(90 - alpha), '(対角線で折る)。幅 ' + cm(diag));
-    add('少しずらすと(厚みなし)', '1° ごとに +' + Math.round(gain) + ' cm²', '(+' + fix((gain / (area / 2)) * 100, 1) + '%)');
+    group(['α', deg1(alpha), '対角の 2 つの角が真下で重なる'], ['そのときの深さ(いちばん深い)', cm(diag / 2)]);
+    group(['90° − α', deg1(90 - alpha), '対角線で折る'], ['そのときの幅(いちばん広い)', cm(diag)]);
+    group(['ずらし始めの増え方(1° あたり)', '+' + Math.round(gain) + ' cm²(+' + fix((gain / (area / 2)) * 100, 1) + '%)', '厚みなし']);
   }
 
   // ---------- 角度の目盛り(スライダーの下) ----------
@@ -402,9 +311,8 @@
     requestDraw();
     scheduleHash();
   }
-  // 人が操作したとき(自動回転・アニメーションは止める)
+  // 人が操作したとき(動いている途中のアニメーションは止める)
   function userTheta(v) {
-    stopPlay();
     stopTween();
     hideHint();
     setTheta(v);
@@ -416,7 +324,6 @@
     tween = 0;
   }
   function animateTo(target) {
-    stopPlay();
     stopTween();
     hideHint();
     const from = state.theta;
@@ -433,43 +340,12 @@
     tween = requestAnimationFrame(step);
   }
 
-  // 自動で回す: 0° → 90° → 0° を 12 秒で 1 往復
-  let play = null;
-  const playBtn = $('playBtn');
-  function startPlay() {
-    stopTween();
-    hideHint();
-    const phase0 = Math.acos(clamp(1 - state.theta / 45, -1, 1));
-    play = { t0: performance.now(), phase0, raf: 0 };
-    const tick = (now) => {
-      if (!play) return;
-      const ph = play.phase0 + ((now - play.t0) / 1000) * (Math.PI / 6);
-      setTheta(45 - 45 * Math.cos(ph));
-      play.raf = requestAnimationFrame(tick);
-    };
-    play.raf = requestAnimationFrame(tick);
-    playBtn.setAttribute('aria-pressed', 'true');
-    playBtn.textContent = '止める(Space)';
-  }
-  function stopPlay() {
-    if (!play) return;
-    cancelAnimationFrame(play.raf);
-    play = null;
-    playBtn.setAttribute('aria-pressed', 'false');
-    playBtn.textContent = '自動で回す(Space)';
-  }
-  playBtn.addEventListener('click', () => (play ? stopPlay() : startPlay()));
-
   thetaInput.addEventListener('input', () => userTheta(parseFloat(thetaInput.value)));
   for (const btn of document.querySelectorAll('.quick .btn')) {
     btn.addEventListener('click', () => {
       const v = btn.dataset.angle;
       if (v === 'alpha') return animateTo(M.alphaOf(state.a, state.b) / DEG);
-      if (v === 'best') {
-        const shift = shiftOf();
-        const best = M.best(state.a, state.b, { shift, space: space(), near: state.theta }) || M.best(state.a, state.b, { shift, near: state.theta });
-        return animateTo(best.deg);
-      }
+      if (v === 'best') return animateTo(M.best(state.a, state.b, { shift: shiftOf(), near: state.theta }).deg);
       animateTo(parseFloat(v));
     });
   }
@@ -486,7 +362,6 @@
     return { ang: Math.atan2(X, Y) / DEG, dist: Math.hypot(X, Y) * stage.view.k };
   };
   canvas.addEventListener('pointerdown', (e) => {
-    stopPlay();
     stopTween();
     hideHint();
     canvas.focus({ preventScroll: true });
@@ -525,39 +400,23 @@
     else if (e.key === 'PageDown') v = state.theta - 5;
     else if (e.key === 'Home') v = 0;
     else if (e.key === 'End') v = 90;
-    else if (e.key === ' ') {
-      e.preventDefault();
-      if (play) stopPlay();
-      else startPlay();
-      return;
-    } else return;
+    else return;
     e.preventDefault();
     userTheta(v);
   });
 
   // ---------- 入力: 条件 ----------
-  const presetSel = $('preset');
-  presetSel.innerHTML =
-    M.FUTONS.map((f) => `<option value="${f.id}">${f.name}(${f.b}×${f.a} cm)</option>`).join('') + '<option value="custom">自由に決める</option>';
   const sizeA = $('sizeA');
   const sizeB = $('sizeB');
-  const poleL = $('poleL');
-  const poleH = $('poleH');
   const thick = $('thick');
   const gap = $('gap');
   const sunAlt = $('sunAlt');
 
   function syncForm() {
-    const match = M.FUTONS.find((f) => f.a === state.a && f.b === state.b);
-    presetSel.value = match ? match.id : 'custom';
     sizeA.value = state.a;
     sizeB.value = state.b;
     $('sizeAOut').textContent = state.a + ' cm';
     $('sizeBOut').textContent = state.b + ' cm';
-    poleL.value = state.poleLength;
-    poleH.value = state.poleHeight;
-    $('poleLOut').textContent = state.poleLength + ' cm';
-    $('poleHOut').textContent = state.poleHeight + ' cm';
     thick.checked = state.thick;
     gap.value = state.gap;
     sunAlt.value = state.sunAlt;
@@ -570,25 +429,16 @@
     $('thetaOut').textContent = deg1(state.theta);
   }
 
-  // 条件が変わったとき: 表示をそろえ、事実・目盛り・図・表を作り直す
+  // 条件が変わったとき: 表示をそろえ、事実・目盛り・図を作り直す
   function conditionsChanged() {
     syncForm();
     updateFacts();
     updateAngleScale();
     updateSideView();
-    tableKey = '';
     requestDraw();
     scheduleHash();
   }
 
-  presetSel.addEventListener('change', () => {
-    const f = M.FUTONS.find((p) => p.id === presetSel.value);
-    if (f) {
-      state.a = f.a;
-      state.b = f.b;
-    }
-    conditionsChanged();
-  });
   // 短辺は長辺を超えない(超えるときは、もう一方を押して動かす)
   sizeA.addEventListener('input', () => {
     state.a = +sizeA.value;
@@ -599,14 +449,6 @@
     state.b = +sizeB.value;
     if (state.b > state.a) state.a = Math.min(LIMITS.a[1], state.b);
     if (state.b > state.a) state.b = state.a;
-    conditionsChanged();
-  });
-  poleL.addEventListener('input', () => {
-    state.poleLength = +poleL.value;
-    conditionsChanged();
-  });
-  poleH.addEventListener('input', () => {
-    state.poleHeight = +poleH.value;
     conditionsChanged();
   });
   thick.addEventListener('change', () => {

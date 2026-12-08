@@ -9,8 +9,6 @@
   --text-muted: #8a8984;
   --accent: #a8560a;
   --accent-ink: #ffffff;
-  --danger: #c23a32;
-  --critical: #dc3c3d;
   --grid: rgba(0, 0, 0, 0.07);
   --axis: #c2c2c2;
   /* グラフの系列(dataviz の参照パレットの 1〜3 番) */
@@ -54,8 +52,6 @@
     --text-muted: #8f8e86;
     --accent: #f0a35a;
     --accent-ink: #1d1206;
-    --danger: #e66767;
-    --critical: #dc3c3d;
     --grid: rgba(255, 255, 255, 0.08);
     --axis: #474747;
     --series-1: #338ced;
@@ -381,9 +377,6 @@ a.btn {
   border-top: 1px solid var(--border);
   padding-top: 4px;
 }
-.over {
-  color: var(--danger);
-}
 
 .hint {
   position: absolute;
@@ -406,36 +399,6 @@ a.btn {
 }
 .hint.gone {
   opacity: 0;
-}
-
-/* 竿に収まらないときの注意。色だけに頼らず、記号と文で伝える */
-.warn {
-  position: absolute;
-  left: 50%;
-  bottom: 12px;
-  transform: translateX(-50%);
-  display: grid;
-  gap: 2px;
-  width: max-content;
-  max-width: calc(100% - 24px);
-  padding: 6px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--critical);
-  background: var(--hud-bg);
-  color: var(--text-primary);
-  font-size: 13px;
-  pointer-events: none;
-}
-.warn[hidden] {
-  display: none;
-}
-.warn p {
-  margin: 0;
-}
-.warn p::before {
-  content: '⚠';
-  color: var(--critical);
-  margin-right: 6px;
 }
 
 .charts {
@@ -552,59 +515,6 @@ a.btn {
   margin-right: 0;
 }
 
-/* 表で見る(グラフと同じ値を 5° ごとに) */
-.table-view {
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 8px 14px;
-}
-.table-view summary {
-  cursor: pointer;
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-.table-scroll {
-  overflow-x: auto;
-  margin-top: 6px;
-}
-.values {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-.values th {
-  font-weight: 600;
-  color: var(--text-muted);
-  text-align: right;
-  white-space: nowrap;
-  padding: 4px 8px;
-  border-bottom: 1px solid var(--border);
-}
-.values td {
-  text-align: right;
-  padding: 3px 8px;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-.values th:first-child,
-.values td:first-child {
-  padding-left: 0;
-}
-.values tr:last-child td {
-  border-bottom: 0;
-}
-.values tr.now td {
-  color: var(--text-primary);
-  font-weight: 700;
-  background: var(--surface-2);
-}
-.values .no {
-  color: var(--danger);
-}
-
 /* 右側: 角度・条件・この布団のことを、見出し帯つきのカードに分ける */
 .panel {
   display: flex;
@@ -658,19 +568,9 @@ a.btn {
   font-size: 12px;
   color: var(--text-muted);
 }
-select,
 input[type='range'] {
   width: 100%;
   font: inherit;
-}
-select {
-  padding: 6px 8px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text-primary);
-}
-input[type='range'] {
   accent-color: var(--accent);
   margin: 4px 0;
 }
@@ -732,29 +632,53 @@ input[type='range']:disabled {
 .quick .btn {
   flex: 1 1 auto;
 }
+/* この布団では: 項目と値の 2 列の表。まとまり(tbody)ごとに線で区切り、
+   「そのときの〜」の行(.sub)は字下げして、上の行の続きとわかるようにする */
 .facts {
-  margin: 0;
-  display: grid;
-  gap: 6px;
+  width: 100%;
+  border-collapse: collapse;
   font-size: 13px;
-}
-.facts div {
-  display: grid;
-  gap: 0;
-}
-.facts dt {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-.facts dd {
-  margin: 0;
   font-variant-numeric: tabular-nums;
 }
-.facts dd small {
+.facts tbody + tbody {
+  border-top: 1px solid var(--border);
+}
+.facts th,
+.facts td {
+  padding: 2px 0;
+  vertical-align: baseline;
+}
+.facts tbody tr:first-child > * {
+  padding-top: 7px;
+}
+.facts tbody tr:last-child > * {
+  padding-bottom: 7px;
+}
+.facts tbody:first-child tr:first-child > * {
+  padding-top: 0;
+}
+.facts tbody:last-child tr:last-child > * {
+  padding-bottom: 0;
+}
+.facts th {
+  padding-right: 12px;
+  text-align: left;
+  font-weight: 400;
   color: var(--text-secondary);
 }
-.facts .over {
-  font-size: 12px;
+.facts th small {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.facts tr.sub th {
+  padding-left: 1em;
+}
+.facts td {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 .advanced {
   border-top: 1px solid var(--border);
@@ -831,25 +755,11 @@ input[type='range']:disabled {
   padding: 5px 10px;
   font-size: 12px;
 }
-.btn.wide {
-  width: 100%;
-}
-.btn[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: transparent;
-}
 .btn:focus-visible,
-select:focus-visible,
 input:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-.divider {
-  border: 0;
-  border-top: 1px solid var(--border);
-  margin: 4px 0 10px;
 }
 .sub-head {
   margin: 0 0 6px;
