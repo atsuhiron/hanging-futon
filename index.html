@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>布団干しシミュレータ</title>
+    <meta name="description" content="布団を竿に斜めにかけると、日に当たる面積はどれだけ増えるか。折り目の角度を動かして確かめるシミュレータ" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='3' rx='1.5' fill='%23889'/%3E%3Cpath d='M9 6.5h14l3 21H6z' fill='%23f4ad5f'/%3E%3Cpath d='M9 6.5h9l-4 18H5z' fill='%23fff1c2' stroke='%236b5326'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-line">
+          <h1>布団干しシミュレータ</h1>
+          <!-- 「開発版」は公開時に release.yml がタグ名(v0.1.0 など)に置き換える。目印のコメントは消さない -->
+          <span class="version"><!--VERSION-->開発版<!--/VERSION--></span>
+          <a class="changelog" href="https://github.com/atsuhiron/hanging-futon/blob/main/CHANGELOG.md">変更履歴<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" /></svg></a>
+        </div>
+        <p>布団は、少し斜めにかけるだけで日に当たる面積が増える。</p>
+      </div>
+      <nav class="top-actions">
+        <button type="button" class="btn ghost" id="helpBtn" aria-haspopup="dialog" aria-controls="helpPanel">使い方</button>
+        <a class="btn ghost" href="https://github.com/atsuhiron/hanging-futon/blob/main/futon_angle.md">計算の解説</a>
+      </nav>
+    </header>
+
+    <dialog class="help" id="helpPanel" aria-labelledby="helpTitle">
+      <div class="help-body">
+        <div class="help-head">
+          <h2 id="helpTitle">使い方</h2>
+          <button type="button" class="btn ghost small" id="helpClose" aria-label="閉じる">✕</button>
+        </div>
+        <ul>
+          <li>布団を<b>つかんで左右に回す</b>と、竿にかける角度 θ が変わります。右の「角度」のスライダーや、下のグラフをクリックしても変えられます。</li>
+          <li><b>θ = 0°</b> は長辺を二つ折りにする、いつもの干し方。<b>90°</b> は短辺を二つ折り。どの角度でも布団の中心(●)は竿の上にあり、竿の両側の重さは釣り合っています。</li>
+          <li>画面は<b>太陽の側から見た図</b>です。手前の布と、その陰からはみ出して見える奥の布が日に当たります。<b>斜線</b>は、手前の布に隠れて日陰になる奥の布です。</li>
+          <li>右の「条件」で布団の大きさと、竿の長さ・高さを変えられます。竿に収まらない角度は、画面とグラフに <b>⚠</b> と赤で示します。</li>
+          <li>キーボード(画面を選んでから): ← → で 0.5° ずつ(Shift で 5°)、Home / End で 0° / 90°、Space で自動で回す。</li>
+          <li>今の条件は URL に入るので、そのまま共有できます。</li>
+        </ul>
+        <h3>計算のしかた</h3>
+        <ul>
+          <li><a href="https://github.com/atsuhiron/hanging-futon/blob/main/futon_angle.md">futon_angle.md</a> のモデルで計算しています。布団は厚みのない長方形、竿は太さのない直線で、布は竿からまっすぐ垂れるとします。</li>
+          <li>日に当たる面積 S = 布団の面積 ab − 重なり H。重なりは「布団」と「布団を中心のまわりに 2θ 回したもの」の共通部分の半分で、θ と 90° − θ で同じになります。</li>
+          <li>「詳しい条件」で布団の厚みを考えると、手前の布の影が奥の布の上で「すき間 × tan(太陽の高さ)」だけ下にずれ、竿にかかった折り目も奥の布の上の方に影を落とします(futon_angle.md 5 節)。</li>
+        </ul>
+      </div>
+    </dialog>
+
+    <main class="layout">
+      <section class="stage-col">
+        <div class="stage" id="stage">
+          <canvas
+            id="scene"
+            tabindex="0"
+            role="slider"
+            aria-label="折り目の角度(布団をドラッグして回す)"
+            aria-valuemin="0"
+            aria-valuemax="90"
+            aria-valuenow="0"
+          ></canvas>
+
+          <div class="hud hud-left" id="hudLeft" aria-live="off">
+            <div class="hud-label">日に当たる面積</div>
+            <div class="hero"><span id="hudSun">0.00</span><small>m²</small></div>
+            <div class="hud-ratio">いつもの干し方の <b id="hudRatio">100%</b> <span id="hudGain"></span></div>
+            <div class="split" aria-hidden="true">
+              <span class="seg front" id="segFront"></span>
+              <span class="seg back" id="segBack"></span>
+              <span class="seg shade" id="segShade"></span>
+            </div>
+            <dl class="mini">
+              <div><dt><i class="key front"></i>手前の布</dt><dd><b id="hudFront">0.00</b> m²</dd></div>
+              <div><dt><i class="key back"></i>奥の布・日なた</dt><dd><b id="hudBack">0.00</b> m²</dd></div>
+              <div><dt><i class="key shade"></i>奥の布・日陰</dt><dd><b id="hudShade">0.00</b> m²</dd></div>
+            </dl>
+          </div>
+
+          <div class="hud hud-right" id="hudRight" aria-live="off">
+            <div class="hud-label">折り目の角度 θ</div>
+            <div class="theta-big"><span id="hudTheta">0.0</span><small>°</small></div>
+            <dl class="mini">
+              <div><dt>幅(竿に沿って)</dt><dd><b id="hudW">0</b> cm</dd></div>
+              <div><dt>深さ(竿から下へ)</dt><dd><b id="hudH">0</b> cm</dd></div>
+            </dl>
+          </div>
+
+          <div class="hint" id="hint">
+            <p><b>布団をつかんで</b>左右に回す</p>
+          </div>
+
+          <div class="warn" id="warn" role="status" hidden></div>
+        </div>
+
+        <div class="charts">
+          <figure class="chart">
+            <figcaption>
+              <span class="chart-title">日に当たる面積</span>
+              <span class="chart-sub">θ = 0° のときを 100% とした比</span>
+              <ul class="legend" id="ratioLegend" hidden>
+                <li><i class="line-key s1"></i>厚みあり</li>
+                <li><i class="line-key ref"></i>厚みなし(futon_angle.md)</li>
+              </ul>
+            </figcaption>
+            <canvas id="chartRatio" role="img" aria-label="折り目の角度と日に当たる面積の比のグラフ"></canvas>
+          </figure>
+          <figure class="chart">
+            <figcaption>
+              <span class="chart-title">干すのに必要なスペース</span>
+              <ul class="legend">
+                <li><i class="line-key s2"></i>幅(竿に沿って)</li>
+                <li><i class="line-key s3"></i>深さ(竿から下へ)</li>
+              </ul>
+            </figcaption>
+            <canvas id="chartSpace" role="img" aria-label="折り目の角度と、干すのに必要な幅・深さのグラフ"></canvas>
+          </figure>
+          <div class="tooltip" id="chartTip" hidden></div>
+        </div>
+
+        <details class="table-view" id="tableView">
+          <summary>数値の表(5° ごと)</summary>
+          <div class="table-scroll">
+            <table class="values">
+              <thead>
+                <tr>
+                  <th scope="col">θ</th>
+                  <th scope="col">日に当たる面積</th>
+                  <th scope="col">θ = 0° との比</th>
+                  <th scope="col">幅</th>
+                  <th scope="col">深さ</th>
+                  <th scope="col">竿に収まるか</th>
+                </tr>
+              </thead>
+              <tbody id="valuesBody"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <aside class="panel">
+        <section class="panel-sec" aria-labelledby="secAngle">
+          <h2 id="secAngle">角度</h2>
+          <div class="panel-body">
+            <label class="field">
+              <span>折り目の角度 θ <output id="thetaOut"></output></span>
+              <input type="range" id="theta" min="0" max="90" step="0.1" value="0" />
+            </label>
+            <div class="angle-scale" id="angleScale" aria-hidden="true"></div>
+            <div class="quick">
+              <button type="button" class="btn small" data-angle="0">0°</button>
+              <button type="button" class="btn small" data-angle="alpha">α</button>
+              <button type="button" class="btn small" data-angle="45">45°</button>
+              <button type="button" class="btn small" data-angle="best">いちばん日に当たる</button>
+            </div>
+            <button type="button" class="btn wide" id="playBtn" aria-pressed="false">自動で回す(Space)</button>
+          </div>
+        </section>
+
+        <section class="panel-sec" aria-labelledby="secSettings">
+          <h2 id="secSettings">条件</h2>
+          <div class="panel-body">
+            <form id="settings" autocomplete="off">
+              <p class="sub-head">布団</p>
+              <label class="field">
+                <span>大きさ</span>
+                <select id="preset"></select>
+              </label>
+              <label class="field">
+                <span>長辺 a <output id="sizeAOut"></output></span>
+                <input type="range" id="sizeA" min="100" max="260" step="1" value="210" />
+              </label>
+              <label class="field">
+                <span>短辺 b <output id="sizeBOut"></output></span>
+                <input type="range" id="sizeB" min="50" max="260" step="1" value="100" />
+              </label>
+              <hr class="divider" />
+              <p class="sub-head">干す場所</p>
+              <label class="field">
+                <span>竿の長さ(支柱の間) <output id="poleLOut"></output></span>
+                <input type="range" id="poleL" min="100" max="400" step="5" value="250" />
+              </label>
+              <label class="field">
+                <span>竿の高さ(地面から) <output id="poleHOut"></output></span>
+                <input type="range" id="poleH" min="60" max="250" step="5" value="160" />
+              </label>
+
+              <details class="advanced" id="advanced">
+                <summary>詳しい条件: 布団の厚み</summary>
+                <p>実際には竿の太さと布団の厚みのぶん、手前と奥の布の間にすき間があります。太陽が高いほど、手前の布の影が奥の布の下の方まで落ちます。</p>
+                <label class="check"><input type="checkbox" id="thick" /> 厚みを考える</label>
+                <svg class="side-view" id="sideView" viewBox="0 0 260 132" role="img" aria-label="竿にかけた布団を横から見た図。太陽の光が手前の布の下の端をかすめて、奥の布に当たる">
+                  <g id="svSun">
+                    <circle class="sv-sun" r="11" opacity="0.25" />
+                    <circle class="sv-sun" r="7" />
+                  </g>
+                  <line id="svRay" class="sv-ray" stroke-width="1.5" stroke-dasharray="4 3" />
+                  <path class="sv-futon-out" d="M150 84 V 22 A 9 9 0 0 1 168 22 V 124" fill="none" stroke-width="5" stroke-linejoin="round" />
+                  <path class="sv-futon-in" d="M150 84 V 22 A 9 9 0 0 1 168 22 V 124" fill="none" stroke-width="3" stroke-linejoin="round" />
+                  <circle class="sv-pole" cx="159" cy="22" r="5" stroke-width="1" />
+                  <line id="svShade" class="sv-shade" x1="164" x2="164" y1="25" y2="100" stroke-width="2.5" />
+                  <line id="svLit" class="sv-lit" x1="164" x2="164" y1="100" y2="124" stroke-width="2.5" />
+                  <line class="sv-thin" x1="154" x2="184" y1="84" y2="84" stroke-width="1" stroke-dasharray="2 2" />
+                  <path id="svBracket" class="sv-thin" fill="none" stroke-width="1" />
+                  <text x="146" y="100" text-anchor="end">手前の布</text>
+                  <text x="176" y="44">奥の布</text>
+                  <text id="svShiftLabel" x="188" y="96">影のずれ</text>
+                  <text id="svSunLabel" text-anchor="end">太陽</text>
+                </svg>
+                <label class="field">
+                  <span>すき間(竿の太さ + 布団の厚み) <output id="gapOut"></output></span>
+                  <input type="range" id="gap" min="1" max="20" step="0.5" value="8" />
+                </label>
+                <label class="field">
+                  <span>太陽の高さ <output id="sunAltOut"></output></span>
+                  <input type="range" id="sunAlt" min="10" max="80" step="1" value="45" />
+                </label>
+                <p id="shiftNote"></p>
+              </details>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel-sec" aria-labelledby="secFacts">
+          <h2 id="secFacts">この布団では</h2>
+          <div class="panel-body">
+            <dl class="facts" id="facts"></dl>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      計算のモデル: <a href="https://github.com/atsuhiron/hanging-futon/blob/main/futon_angle.md">futon_angle.md</a>(布団は厚みのない長方形で、竿にかける折り目は布団の中心を通る)。図は太陽の側から見たもの。
+    </footer>
+
+    <script src="js/futon.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
