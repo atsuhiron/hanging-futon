@@ -6,6 +6,8 @@
 
 ## [未リリース]
 
+## [0.1.0] - 2026-12-08
+
 ### 追加
 
 - 折り目の角度を動かして日に当たる面積を確かめる、ブラウザの布団干しシミュレータ。計算は futon_angle.md のモデルで、布団をドラッグして回すと、太陽の側から見た形・日に当たる面積とその内訳・角度ごとのグラフと表が変わる (#2)
@@ -14,4 +16,5 @@
 - 日当たりモデルの単体テスト、PR ごとの CI、`v*` タグの push で GitHub Pages に公開するワークフロー、変更履歴(この CHANGELOG.md)とリリース手順 RELEASING.md (#2)
 - 布団を斜めにかけたときの日当たり面積の解説 futon_angle.md と図 (#1)
 
-[未リリース]: https://github.com/atsuhiron/hanging-futon/commits/main
+[未リリース]: https://github.com/atsuhiron/hanging-futon/compare/v0.1.0...main
+[0.1.0]: https://github.com/atsuhiron/hanging-futon/releases/tag/v0.1.0
