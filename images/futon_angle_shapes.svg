@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="910" height="512" viewBox="0 0 910 512" role="img" aria-label="100×210 cm の布団を角度 θ で竿にかけたときの見かけの形" font-family="system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, 'Noto Sans JP', sans-serif">
+<rect x="0.5" y="0.5" width="909" height="511" rx="8" fill="#ffffff" stroke="rgba(11,11,11,0.10)"/>
+<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fbe4b2"/><line x1="3" y1="0" x2="3" y2="6" stroke="#666666" stroke-width="1.1"/></pattern></defs>
+<text x="20.0" y="30.0" font-size="15" fill="#191919" text-anchor="start" font-weight="600">100×210 cm の布団を太陽の側から見た形（折り目の角度 θ ごと）</text>
+<rect x="20" y="45" width="16" height="14" rx="2" fill="#fbe4b2" stroke="#666666" stroke-width="0.8"/>
+<text x="42.0" y="56.0" font-size="13" fill="#666666" text-anchor="start">日に当たる範囲 S</text>
+<rect x="170.6" y="45" width="16" height="14" rx="2" fill="url(#hatch)" stroke="#666666" stroke-width="0.8"/>
+<text x="192.6" y="56.0" font-size="13" fill="#666666" text-anchor="start">2枚が重なる部分 H（奥の布は日陰）</text>
+<line x1="433.0" y1="52" x2="455.0" y2="52" stroke="#191919" stroke-width="1.6"/>
+<text x="461.0" y="56.0" font-size="13" fill="#666666" text-anchor="start">手前の布</text>
+<line x1="535.0" y1="52" x2="557.0" y2="52" stroke="#666666" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="563.0" y="56.0" font-size="13" fill="#666666" text-anchor="start">奥の布（竿の向こう側）</text>
+<circle cx="733.0" cy="52" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<text x="742.0" y="56.0" font-size="13" fill="#666666" text-anchor="start">布団の中心</text>
+<text x="165.0" y="96.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">θ = 0°</text>
+<text x="165.0" y="115.0" font-size="13" fill="#666666" text-anchor="middle">日に当たる面積 100%</text>
+<polygon points="115.00,235.00 115.00,130.00 215.00,130.00 215.00,235.00" fill="#fbe4b2"/>
+<polygon points="115.00,235.00 115.00,130.00 215.00,130.00 215.00,235.00" fill="#fbe4b2"/>
+<polygon points="115.00,235.00 115.00,130.00 215.00,130.00 215.00,235.00" fill="url(#hatch)"/>
+<polygon points="115.00,235.00 115.00,130.00 215.00,130.00 215.00,235.00" fill="none" stroke="#666666" stroke-width="1.4" stroke-dasharray="5 4" stroke-linejoin="round"/>
+<polygon points="115.00,235.00 115.00,130.00 215.00,130.00 215.00,235.00" fill="none" stroke="#191919" stroke-width="1.6" stroke-linejoin="round"/>
+<line x1="34" y1="130" x2="296" y2="130" stroke="#8c8c8c" stroke-width="6" stroke-linecap="round"/>
+<circle cx="165.0" cy="130" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<text x="165.0" y="276.0" font-size="12" fill="#666666" text-anchor="middle">長辺を二つ折り（いつもの干し方）</text>
+<text x="455.0" y="96.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">θ = 10°</text>
+<text x="455.0" y="115.0" font-size="13" fill="#666666" text-anchor="middle">日に当たる面積 118%</text>
+<polygon points="387.53,224.72 404.23,130.00 505.77,130.00 486.01,242.09" fill="#fbe4b2"/>
+<polygon points="423.99,242.09 404.23,130.00 505.77,130.00 522.47,224.72" fill="#fbe4b2"/>
+<polygon points="422.00,230.80 404.23,130.00 455.00,130.00 505.77,130.00 488.00,230.80 455.00,236.62" fill="url(#hatch)"/>
+<polygon points="387.53,224.72 404.23,130.00 505.77,130.00 486.01,242.09" fill="none" stroke="#666666" stroke-width="1.4" stroke-dasharray="5 4" stroke-linejoin="round"/>
+<polygon points="423.99,242.09 404.23,130.00 505.77,130.00 522.47,224.72" fill="none" stroke="#191919" stroke-width="1.6" stroke-linejoin="round"/>
+<line x1="324" y1="130" x2="586" y2="130" stroke="#8c8c8c" stroke-width="6" stroke-linecap="round"/>
+<circle cx="455.0" cy="130" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<text x="745.0" y="96.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">θ = α ≈ 25.5°</text>
+<text x="745.0" y="115.0" font-size="13" fill="#666666" text-anchor="middle">日に当たる面積 139%</text>
+<polygon points="654.71,203.30 689.62,130.00 800.38,130.00 745.00,246.30" fill="#fbe4b2"/>
+<polygon points="745.00,246.30 689.62,130.00 800.38,130.00 835.29,203.30" fill="#fbe4b2"/>
+<polygon points="745.00,246.30 689.62,130.00 745.00,130.00 800.38,130.00 745.00,246.30" fill="url(#hatch)"/>
+<polygon points="654.71,203.30 689.62,130.00 800.38,130.00 745.00,246.30" fill="none" stroke="#666666" stroke-width="1.4" stroke-dasharray="5 4" stroke-linejoin="round"/>
+<polygon points="745.00,246.30 689.62,130.00 800.38,130.00 835.29,203.30" fill="none" stroke="#191919" stroke-width="1.6" stroke-linejoin="round"/>
+<line x1="614" y1="130" x2="876" y2="130" stroke="#8c8c8c" stroke-width="6" stroke-linecap="round"/>
+<circle cx="745.0" cy="130" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<text x="745.0" y="276.0" font-size="12" fill="#666666" text-anchor="middle">対角の2つの角が真下で重なる</text>
+<text x="165.0" y="310.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">θ = 45°</text>
+<text x="165.0" y="329.0" font-size="13" fill="#666666" text-anchor="middle">日に当たる面積 152%</text>
+<polygon points="55.40,382.89 94.29,344.00 235.71,344.00 126.11,453.60" fill="#fbe4b2"/>
+<polygon points="203.89,453.60 94.29,344.00 235.71,344.00 274.60,382.89" fill="#fbe4b2"/>
+<polygon points="165.00,414.71 94.29,344.00 235.71,344.00" fill="url(#hatch)"/>
+<polygon points="55.40,382.89 94.29,344.00 235.71,344.00 126.11,453.60" fill="none" stroke="#666666" stroke-width="1.4" stroke-dasharray="5 4" stroke-linejoin="round"/>
+<polygon points="203.89,453.60 94.29,344.00 235.71,344.00 274.60,382.89" fill="none" stroke="#191919" stroke-width="1.6" stroke-linejoin="round"/>
+<line x1="34" y1="344" x2="296" y2="344" stroke="#8c8c8c" stroke-width="6" stroke-linecap="round"/>
+<circle cx="165.0" cy="344" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<text x="165.0" y="490.0" font-size="12" fill="#666666" text-anchor="middle">この布団では最大</text>
+<text x="455.0" y="310.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">θ = 90° − α ≈ 64.5°</text>
+<text x="455.0" y="329.0" font-size="13" fill="#666666" text-anchor="middle">日に当たる面積 139%</text>
+<polygon points="338.70,344.00 338.70,344.00 571.30,344.00 381.70,434.29" fill="#fbe4b2"/>
+<polygon points="528.30,434.29 338.70,344.00 571.30,344.00 571.30,344.00" fill="#fbe4b2"/>
+<polygon points="455.00,399.38 338.70,344.00 571.30,344.00" fill="url(#hatch)"/>
+<polygon points="338.70,344.00 338.70,344.00 571.30,344.00 381.70,434.29" fill="none" stroke="#666666" stroke-width="1.4" stroke-dasharray="5 4" stroke-linejoin="round"/>
+<polygon points="528.30,434.29 338.70,344.00 571.30,344.00 571.30,344.00" fill="none" stroke="#191919" stroke-width="1.6" stroke-linejoin="round"/>
+<line x1="324" y1="344" x2="586" y2="344" stroke="#8c8c8c" stroke-width="6" stroke-linecap="round"/>
+<circle cx="455.0" cy="344" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<text x="455.0" y="490.0" font-size="12" fill="#666666" text-anchor="middle">対角線に沿って折る</text>
+<text x="745.0" y="310.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">θ = 90°</text>
+<text x="745.0" y="329.0" font-size="13" fill="#666666" text-anchor="middle">日に当たる面積 100%</text>
+<polygon points="640.00,344.00 850.00,344.00 850.00,394.00 640.00,394.00" fill="#fbe4b2"/>
+<polygon points="850.00,394.00 640.00,394.00 640.00,344.00 850.00,344.00" fill="#fbe4b2"/>
+<polygon points="745.00,394.00 640.00,394.00 640.00,344.00 745.00,344.00 850.00,344.00 850.00,394.00" fill="url(#hatch)"/>
+<polygon points="640.00,344.00 850.00,344.00 850.00,394.00 640.00,394.00" fill="none" stroke="#666666" stroke-width="1.4" stroke-dasharray="5 4" stroke-linejoin="round"/>
+<polygon points="850.00,394.00 640.00,394.00 640.00,344.00 850.00,344.00" fill="none" stroke="#191919" stroke-width="1.6" stroke-linejoin="round"/>
+<line x1="614" y1="344" x2="876" y2="344" stroke="#8c8c8c" stroke-width="6" stroke-linecap="round"/>
+<circle cx="745.0" cy="344" r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/>
+<text x="745.0" y="490.0" font-size="12" fill="#666666" text-anchor="middle">短辺を二つ折り</text>
+</svg>
