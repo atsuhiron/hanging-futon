@@ -6,6 +6,8 @@
 
 ## [未リリース]
 
+## [1.0.0] - 2026-12-09
+
 ### 変更
 
 - 画面を簡単にした。布団の大きさは長辺・短辺のスライダーだけで決め、竿の長さ・高さは、どの大きさの布団でも収まる 400 cm・200 cm に固定した。「幅」「深さ」の表示から「竿に沿って」「竿から下へ」を省いた (#5)
@@ -29,5 +31,6 @@
 - 日当たりモデルの単体テスト、PR ごとの CI、`v*` タグの push で GitHub Pages に公開するワークフロー、変更履歴(この CHANGELOG.md)とリリース手順 RELEASING.md (#2)
 - 布団を斜めにかけたときの日当たり面積の解説 futon_angle.md と図 (#1)
 
-[未リリース]: https://github.com/atsuhiron/hanging-futon/compare/v0.1.0...main
+[未リリース]: https://github.com/atsuhiron/hanging-futon/compare/v1.0.0...main
+[1.0.0]: https://github.com/atsuhiron/hanging-futon/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/atsuhiron/hanging-futon/releases/tag/v0.1.0

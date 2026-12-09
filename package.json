@@ -1,6 +1,6 @@
 {
   "name": "hanging-futon",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "布団を竿に斜めにかけたときの、日に当たる面積を角度を変えながら確かめるブラウザのシミュレータ",
   "license": "Apache-2.0",
