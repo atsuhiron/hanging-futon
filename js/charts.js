@@ -1,14 +1,14 @@
 /*
  * 布団干しシミュレータ — 角度(0〜90°)を横軸にしたグラフ
  *  ・日に当たる面積(θ = 0° を 100% とした比)
- *  ・干すのに必要なスペース(幅と深さ。竿の長さ・高さの線つき)
- * どちらも、今の角度の縦線、竿に収まらない角度の帯、ポインタの位置の値(ツールチップ)を出す。
+ *  ・干すのに必要なスペース(幅と深さ)
+ * どちらも、今の角度の縦線と、ポインタの位置の値(ツールチップ)を出す。
  * グラフを押す(ドラッグする)と、その角度にする。
  */
 (function () {
   'use strict';
 
-  const THEME_VARS = ['grid', 'axis', 'text-primary', 'text-secondary', 'text-muted', 'surface-1', 'accent', 'critical', 'series-1', 'series-2', 'series-3'];
+  const THEME_VARS = ['grid', 'axis', 'text-primary', 'text-secondary', 'text-muted', 'surface-1', 'accent', 'series-1', 'series-2', 'series-3'];
 
   class AngleChart {
     constructor(canvas, tip, opts) {
@@ -40,8 +40,8 @@
       this.canvas.height = Math.round(this.h * this.dpr);
     }
 
-    // data: { xs[], series: [{ color, width, dash, ys[] }], y: { min, max, step },
-    //         bands: [[x0, x1]], refs: [{ x, label }], hlines: [{ y, color, label }], peaks: [{ x, y, label }] }
+    // data: { xs[], series: [{ color, width, dash, ys[], label }], y: { min, max, step },
+    //         refs: [{ x, label }], peaks: [{ x, y, label }], now: [{ y, color }] }
     setData(data) {
       this.data = data;
     }
@@ -147,14 +147,6 @@
       const bottom = this.h - this.pad.b;
       c.font = '11px ' + this.font;
 
-      // 竿に収まらない角度の帯
-      for (const [x0, x1] of d.bands) {
-        c.fillStyle = t.critical;
-        c.globalAlpha = 0.1;
-        c.fillRect(this.px(x0), top, this.px(x1) - this.px(x0), bottom - top);
-        c.globalAlpha = 1;
-      }
-
       // 横の目盛り線と値
       c.lineWidth = 1;
       c.textAlign = 'right';
@@ -183,7 +175,7 @@
         c.fillText(x + '°', X, bottom + 7);
       }
 
-      // 参照の縦線(α など)と、しきい値の横線(竿の長さ・高さ)
+      // 参照の縦線(α など)
       c.setLineDash([3, 3]);
       for (const ref of d.refs) {
         const X = Math.round(this.px(ref.x)) + 0.5;
@@ -191,15 +183,6 @@
         c.beginPath();
         c.moveTo(X, top + 12);
         c.lineTo(X, bottom);
-        c.stroke();
-      }
-      const hlines = d.hlines.filter((hl) => hl.y >= d.y.min && hl.y <= d.y.max);
-      for (const hl of hlines) {
-        const Y = Math.round(this.py(hl.y)) + 0.5;
-        c.strokeStyle = hl.color;
-        c.beginPath();
-        c.moveTo(left, Y);
-        c.lineTo(right, Y);
         c.stroke();
       }
       c.setLineDash([]);
@@ -247,7 +230,7 @@
       for (const p of d.peaks) this.dot(this.px(p.x), this.py(p.y), p.color || peakColor);
       if (d.now) for (const n of d.now) this.dot(Xn, this.py(n.y), n.color);
 
-      // 文字は最後に、重ならない場所を選んで置く(置けなければ省く。値はツールチップと表で読める)
+      // 文字は最後に、重ならない場所を選んで置く(置けなければ省く。値はツールチップで読める)
       const placed = [];
       for (const p of d.peaks) placed.push({ x: this.px(p.x) - 6, y: this.py(p.y) - 6, w: 12, h: 12 });
       if (d.now) for (const n of d.now) placed.push({ x: Xn - 6, y: this.py(n.y) - 6, w: 12, h: 12 });
@@ -291,22 +274,6 @@
           ],
           { bold: true, color: t['text-primary'] },
         );
-      }
-      if (d.bands.length) {
-        const [b0, b1] = d.bands.reduce((p, q) => (q[1] - q[0] > p[1] - p[0] ? q : p));
-        const mid = (this.px(b0) + this.px(b1)) / 2;
-        if (this.px(b1) - this.px(b0) > 70) {
-          place('⚠ 収まらない', [
-            { x: mid, y: top + 2, align: 'center', v: 'top' },
-            { x: mid, y: bottom - 2, align: 'center', v: 'above' },
-          ]);
-        }
-      }
-      for (const hl of hlines) {
-        const Y = this.py(hl.y);
-        const above = { x: right - 2, y: Y - 2, align: 'right', v: 'above' };
-        const below = { x: right - 2, y: Y + 2, align: 'right', v: 'top' };
-        place(hl.label, hl.below ? [below, above] : [above, below]);
       }
       for (const s of d.series) {
         if (!s.label) continue;

@@ -35,8 +35,8 @@
           <li>布団を<b>つかんで左右に回す</b>と、竿にかける角度 θ が変わります。右の「角度」のスライダーや、下のグラフをクリックしても変えられます。</li>
           <li><b>θ = 0°</b> は長辺を二つ折りにする、いつもの干し方。<b>90°</b> は短辺を二つ折り。どの角度でも布団の中心(●)は竿の上にあり、竿の両側の重さは釣り合っています。</li>
           <li>画面は<b>太陽の側から見た図</b>です。手前の布と、その陰からはみ出して見える奥の布が日に当たります。<b>斜線</b>は、手前の布に隠れて日陰になる奥の布です。</li>
-          <li>右の「条件」で布団の大きさと、竿の長さ・高さを変えられます。竿に収まらない角度は、画面とグラフに <b>⚠</b> と赤で示します。</li>
-          <li>キーボード(画面を選んでから): ← → で 0.5° ずつ(Shift で 5°)、Home / End で 0° / 90°、Space で自動で回す。</li>
+          <li>右の「条件」で布団の大きさ(長辺・短辺)を変えられます。竿と支柱は、どの大きさの布団でも収まる長さ・高さにしてあります。</li>
+          <li>キーボード(画面を選んでから): ← → で 0.5° ずつ(Shift で 5°)、Home / End で 0° / 90°。</li>
           <li>今の条件は URL に入るので、そのまま共有できます。</li>
         </ul>
         <h3>計算のしかた</h3>
@@ -81,16 +81,14 @@
             <div class="hud-label">折り目の角度 θ</div>
             <div class="theta-big"><span id="hudTheta">0.0</span><small>°</small></div>
             <dl class="mini">
-              <div><dt>幅(竿に沿って)</dt><dd><b id="hudW">0</b> cm</dd></div>
-              <div><dt>深さ(竿から下へ)</dt><dd><b id="hudH">0</b> cm</dd></div>
+              <div><dt>幅</dt><dd><b id="hudW">0</b> cm</dd></div>
+              <div><dt>深さ</dt><dd><b id="hudH">0</b> cm</dd></div>
             </dl>
           </div>
 
           <div class="hint" id="hint">
             <p><b>布団をつかんで</b>左右に回す</p>
           </div>
-
-          <div class="warn" id="warn" role="status" hidden></div>
         </div>
 
         <div class="charts">
@@ -109,33 +107,14 @@
             <figcaption>
               <span class="chart-title">干すのに必要なスペース</span>
               <ul class="legend">
-                <li><i class="line-key s2"></i>幅(竿に沿って)</li>
-                <li><i class="line-key s3"></i>深さ(竿から下へ)</li>
+                <li><i class="line-key s2"></i>幅</li>
+                <li><i class="line-key s3"></i>深さ</li>
               </ul>
             </figcaption>
             <canvas id="chartSpace" role="img" aria-label="折り目の角度と、干すのに必要な幅・深さのグラフ"></canvas>
           </figure>
           <div class="tooltip" id="chartTip" hidden></div>
         </div>
-
-        <details class="table-view" id="tableView">
-          <summary>数値の表(5° ごと)</summary>
-          <div class="table-scroll">
-            <table class="values">
-              <thead>
-                <tr>
-                  <th scope="col">θ</th>
-                  <th scope="col">日に当たる面積</th>
-                  <th scope="col">θ = 0° との比</th>
-                  <th scope="col">幅</th>
-                  <th scope="col">深さ</th>
-                  <th scope="col">竿に収まるか</th>
-                </tr>
-              </thead>
-              <tbody id="valuesBody"></tbody>
-            </table>
-          </div>
-        </details>
       </section>
 
       <aside class="panel">
@@ -153,7 +132,6 @@
               <button type="button" class="btn small" data-angle="45">45°</button>
               <button type="button" class="btn small" data-angle="best">いちばん日に当たる</button>
             </div>
-            <button type="button" class="btn wide" id="playBtn" aria-pressed="false">自動で回す(Space)</button>
           </div>
         </section>
 
@@ -161,11 +139,7 @@
           <h2 id="secSettings">条件</h2>
           <div class="panel-body">
             <form id="settings" autocomplete="off">
-              <p class="sub-head">布団</p>
-              <label class="field">
-                <span>大きさ</span>
-                <select id="preset"></select>
-              </label>
+              <p class="sub-head">布団の大きさ</p>
               <label class="field">
                 <span>長辺 a <output id="sizeAOut"></output></span>
                 <input type="range" id="sizeA" min="100" max="260" step="1" value="210" />
@@ -174,17 +148,6 @@
                 <span>短辺 b <output id="sizeBOut"></output></span>
                 <input type="range" id="sizeB" min="50" max="260" step="1" value="100" />
               </label>
-              <hr class="divider" />
-              <p class="sub-head">干す場所</p>
-              <label class="field">
-                <span>竿の長さ(支柱の間) <output id="poleLOut"></output></span>
-                <input type="range" id="poleL" min="100" max="400" step="5" value="250" />
-              </label>
-              <label class="field">
-                <span>竿の高さ(地面から) <output id="poleHOut"></output></span>
-                <input type="range" id="poleH" min="60" max="250" step="5" value="160" />
-              </label>
-
               <details class="advanced" id="advanced">
                 <summary>詳しい条件: 布団の厚み</summary>
                 <p>実際には竿の太さと布団の厚みのぶん、手前と奥の布の間にすき間があります。太陽が高いほど、手前の布の影が奥の布の下の方まで落ちます。</p>
@@ -224,7 +187,7 @@
         <section class="panel-sec" aria-labelledby="secFacts">
           <h2 id="secFacts">この布団では</h2>
           <div class="panel-body">
-            <dl class="facts" id="facts"></dl>
+            <table class="facts" id="facts"></table>
           </div>
         </section>
       </aside>
