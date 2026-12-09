@@ -6,6 +6,8 @@
 
 ## [未リリース]
 
+## [1.0.1] - 2026-12-09
+
 ### 追加
 
 - Slack や X などにリンクを貼ったとき、タイトル・説明と、45° にかけた布団の絵の画像が出るようにした(OGP) (#7)
@@ -35,6 +37,7 @@
 - 日当たりモデルの単体テスト、PR ごとの CI、`v*` タグの push で GitHub Pages に公開するワークフロー、変更履歴(この CHANGELOG.md)とリリース手順 RELEASING.md (#2)
 - 布団を斜めにかけたときの日当たり面積の解説 futon_angle.md と図 (#1)
 
-[未リリース]: https://github.com/atsuhiron/hanging-futon/compare/v1.0.0...main
+[未リリース]: https://github.com/atsuhiron/hanging-futon/compare/v1.0.1...main
+[1.0.1]: https://github.com/atsuhiron/hanging-futon/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/atsuhiron/hanging-futon/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/atsuhiron/hanging-futon/releases/tag/v0.1.0
