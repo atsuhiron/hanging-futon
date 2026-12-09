@@ -34,6 +34,9 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html css js _site/
+          # リンクを貼ったときに出る画像(index.html の og:image)
+          mkdir _site/images
+          cp images/og-image.png _site/images/
 
       # 画面のバージョン表記(手元では「開発版」)を、公開するタグ名にする
       - name: バージョン表記をタグ名にする

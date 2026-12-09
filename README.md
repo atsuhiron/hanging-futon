@@ -48,10 +48,20 @@ npm test    # 日当たりモデルの単体テスト
 
 futon_angle.md の図は `python scripts/make_figures.py` で `images/` に生成します(Python 標準ライブラリのみ)。
 
+### 共有用の画像
+
+Slack や X にリンクを貼ったときは、`index.html` の OGP タグ(`og:title`・`og:image` など)から、タイトル・説明と画像 `images/og-image.png`(1200×630)が出ます。画像の元は `tools/og-image.html` で、布団の絵はアプリと同じ `js/render.js` で描きます。文言や絵を変えたら、Chrome で撮り直します(Windows の例。Edge でも同じオプションで撮れます)。
+
+```
+"C:Program FilesGoogleChromeApplicationchrome.exe" --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --allow-file-access-from-files --screenshot=%CD%imagesog-image.png file:///%CD:=/%/tools/og-image.html
+```
+
+OGP の URL は公開先(`https://atsuhiron.github.io/hanging-futon/`)の絶対パスで書いてあります。公開先が変わったら合わせて直します。
+
 ### CI とリリース
 
 - **PR ごと**(`.github/workflows/ci.yml`): 全 JS ファイルの構文チェックと `npm test`。
-- **`v` で始まるタグの push**(`.github/workflows/release.yml`): `npm test` が通れば、`index.html`・`css/`・`js/` だけを GitHub Pages に公開します。タイトルの横のバージョン表記(手元では「開発版」)は、このときタグ名に置き換わります。
+- **`v` で始まるタグの push**(`.github/workflows/release.yml`): `npm test` が通れば、`index.html`・`css/`・`js/` と共有用の画像 `images/og-image.png` を GitHub Pages に公開します。タイトルの横のバージョン表記(手元では「開発版」)は、このときタグ名に置き換わります。
 
 タグを付ける前に CHANGELOG.md や package.json のバージョンをそろえる必要があるので、公開は [RELEASING.md](RELEASING.md) の手順で行います(初回に必要な GitHub の設定も載せています)。変更履歴は [CHANGELOG.md](CHANGELOG.md) にあります。
 
@@ -65,3 +75,4 @@ futon_angle.md の図は `python scripts/make_figures.py` で `images/` に生�
 | `js/main.js` | 入力・設定パネル・表示・URL の `#` |
 | `futon_angle.md`・`images/`・`scripts/make_figures.py` | 計算の解説と、その図 |
 | `tools/serve.js` | 依存パッケージなしの静的サーバー |
+| `tools/og-image.html`・`images/og-image.png` | リンクを貼ったときに出る画像の元と、その画像 |
